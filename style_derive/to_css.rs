@@ -176,7 +176,10 @@ fn derive_variant_arm(variant: &VariantInfo, generics: &mut Option<WhereClause>)
         identifier.push('(');
         expr = quote! {
             std::fmt::Write::write_str(dest, #identifier)?;
-            #expr?;
+            // The error type has to be named, because a crate such as `serde_fmt` can add more
+            // conversions into `std::fmt::Error`.
+            let fields_result: std::fmt::Result = #expr;
+            fields_result?;
             std::fmt::Write::write_str(dest, ")")
         }
     }
